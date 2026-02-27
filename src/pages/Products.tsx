@@ -12,7 +12,10 @@ const Products = () => {
     const [loadingMore, setLoadingMore] = useState(false);
     const [hasNextPage, setHasNextPage] = useState(false);
     const [cursor, setCursor] = useState<string | null>(null);
-    const [searchTerm, setSearchTerm] = useState('');
+    const [searchTerm, setSearchTerm] = useState(() => {
+        const params = new URLSearchParams(window.location.search);
+        return params.get('search') || '';
+    });
     const [debouncedSearch, setDebouncedSearch] = useState('');
     const { addToCart } = useCart();
     const [addedItems, setAddedItems] = useState<Set<string>>(new Set());
@@ -103,16 +106,18 @@ const Products = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                                 {products.map(product => (
                                     <div key={product.id} className="group border border-slate-100 rounded-2xl overflow-hidden hover:shadow-xl transition-all bg-white flex flex-col">
-                                        <div className="relative aspect-square overflow-hidden bg-slate-50 p-6">
+                                        <Link to={`/product/${product.handle}`} className="relative aspect-square overflow-hidden bg-slate-50 p-6">
                                             <img
                                                 src={product.image}
                                                 alt={product.title}
                                                 className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 mix-blend-multiply"
                                                 referrerPolicy="no-referrer"
                                             />
-                                        </div>
+                                        </Link>
                                         <div className="p-6 flex flex-col flex-grow">
-                                            <h3 className="font-bold text-slate-900 mb-2 text-lg line-clamp-2">{product.title}</h3>
+                                            <Link to={`/product/${product.handle}`} className="block">
+                                                <h3 className="font-bold text-slate-900 mb-2 text-lg line-clamp-2 hover:text-indigo-900 transition-colors">{product.title}</h3>
+                                            </Link>
                                             <p className="text-sm text-slate-500 mb-6 line-clamp-3 flex-grow">{product.description}</p>
 
                                             <div className="mt-auto">

@@ -1,6 +1,6 @@
 import { FAQItem } from "./types";
 
-export const BUSINESS_NAME = "MugPrint SA";
+export const BUSINESS_NAME = "MugPrinting SA";
 export const PHONE_NUMBER = "+27 11 123 4567";
 export const EMAIL_ADDRESS = "quotes@mugprint.co.za";
 export const ADDRESS = "123 Printing Way, Sandton, Johannesburg, 2196";

@@ -13,18 +13,24 @@ import Contact from './pages/Contact';
 import RequestQuote from './pages/RequestQuote';
 import CollectionPage from './pages/CollectionPage';
 import Products from './pages/Products';
+import ProductDetail from './pages/ProductDetail';
+import AdminProducts from './pages/AdminProducts';
+import ScrollToTop from './components/ScrollToTop';
 
 export default function App() {
   return (
     <HelmetProvider>
       <CartProvider>
         <Router>
+          <ScrollToTop />
           <Layout>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/about" element={<About />} />
               <Route path="/services" element={<Services />} />
               <Route path="/products" element={<Products />} />
+              <Route path="/product/:handle" element={<ProductDetail />} />
+              <Route path="/admin" element={<AdminProducts />} />
               <Route path="/corporate-mug-printing" element={<CorporatePrinting />} />
               <Route path="/bulk-wholesale-orders" element={<BulkOrders />} />
               <Route path="/industries" element={<Industries />} />

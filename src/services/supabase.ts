@@ -69,7 +69,8 @@ export async function getProducts(cursor: string | null = null, searchTerm: stri
                 handle: item.handle || title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
                 description: item.description || '',
                 image: item.image_url || 'https://picsum.photos/seed/placeholder/400/400',
-                price: item.base_price_zar ? item.base_price_zar.toString() : '0.00'
+                price: item.base_price_zar ? item.base_price_zar.toString() : '0.00',
+                isFeatured: item.is_featured || false
             };
         });
 
@@ -84,5 +85,144 @@ export async function getProducts(cursor: string | null = null, searchTerm: stri
     } catch (error) {
         console.error('Error fetching Supabase products:', error);
         return { products: [], hasNextPage: false, endCursor: null };
+    }
+}
+
+export async function getFeaturedProducts(limit: number = 6): Promise<Product[]> {
+    try {
+        if (!supabase) return [];
+
+        const { data, error } = await supabase
+            .from('products')
+            .select('*')
+            .eq('is_featured', true)
+            .limit(limit);
+
+        if (error) throw error;
+
+        return (data || []).map(item => ({
+            id: item.id.toString(),
+            title: item.name || 'Untitled Product',
+            handle: item.handle || (item.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            description: item.description || '',
+            image: item.image_url || 'https://picsum.photos/seed/placeholder/400/400',
+            price: item.base_price_zar ? item.base_price_zar.toString() : '0.00',
+            isFeatured: true
+        }));
+    } catch (error) {
+        console.error('Error fetching featured products:', error);
+        return [];
+    }
+}
+export async function getRandomProducts(limit: number = 6): Promise<Product[]> {
+    try {
+        if (!supabase) return [];
+
+        // Filter for mugs and cups specifically
+        const { data, error } = await supabase
+            .from('products')
+            .select('*')
+            .or('name.ilike.%mug%,name.ilike.%cup%')
+            .limit(limit * 3); // Fetch more to allow for better randomization
+
+        if (error) throw error;
+
+        // Shuffle and take limit
+        const shuffled = (data || []).sort(() => 0.5 - Math.random());
+        return shuffled.slice(0, limit).map(item => ({
+            id: item.id.toString(),
+            title: item.name || 'Untitled Product',
+            handle: item.handle || (item.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            description: item.description || '',
+            image: item.image_url || 'https://picsum.photos/seed/placeholder/400/400',
+            price: item.base_price_zar ? item.base_price_zar.toString() : '0.00',
+            isFeatured: item.is_featured || false
+        }));
+    } catch (error) {
+        console.error('Error fetching random products:', error);
+        return [];
+    }
+}
+export async function getProductsByKeyword(keyword: string, limit: number = 4): Promise<Product[]> {
+    try {
+        if (!supabase) return [];
+
+        const { data, error } = await supabase
+            .from('products')
+            .select('*')
+            .ilike('name', `%${keyword}%`)
+            .limit(limit);
+
+        if (error) throw error;
+
+        return (data || []).map(item => ({
+            id: item.id.toString(),
+            title: item.name || 'Untitled Product',
+            handle: item.handle || (item.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            description: item.description || '',
+            image: item.image_url || 'https://picsum.photos/seed/placeholder/400/400',
+            price: item.base_price_zar ? item.base_price_zar.toString() : '0.00',
+            isFeatured: item.is_featured || false
+        }));
+    } catch (error) {
+        console.error(`Error fetching products for keyword ${keyword}:`, error);
+        return [];
+    }
+}
+export async function getProductByHandle(handle: string): Promise<Product | null> {
+    try {
+        if (!supabase) return null;
+
+        const { data, error } = await supabase
+            .from('products')
+            .select('*')
+            .eq('handle', handle)
+            .single();
+
+        if (error) {
+            console.error('Error fetching product by handle:', error);
+            return null;
+        }
+
+        if (!data) return null;
+
+        return {
+            id: data.id.toString(),
+            title: data.name || 'Untitled Product',
+            handle: data.handle || (data.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            description: data.description || '',
+            image: data.image_url || 'https://picsum.photos/seed/placeholder/400/400',
+            price: data.base_price_zar ? data.base_price_zar.toString() : '0.00',
+            isFeatured: data.is_featured || false
+        };
+    } catch (error) {
+        console.error('Error in getProductByHandle:', error);
+        return null;
+    }
+}
+
+export async function updateProduct(id: string, updates: Partial<Product>): Promise<boolean> {
+    try {
+        if (!supabase) return false;
+
+        const dbUpdates: any = {};
+        if (updates.title) dbUpdates.name = updates.title;
+        if (updates.description) dbUpdates.description = updates.description;
+        if (updates.price) dbUpdates.base_price_zar = parseFloat(updates.price);
+        if (updates.isFeatured !== undefined) dbUpdates.is_featured = updates.isFeatured;
+
+        const { error } = await supabase
+            .from('products')
+            .update(dbUpdates)
+            .eq('id', id);
+
+        if (error) {
+            console.error('Error updating product:', error);
+            return false;
+        }
+        return true;
+    } catch (error) {
+        console.error('Error in updateProduct:', error);
+        return false;
     }
 }

@@ -24,66 +24,69 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   return (
     <div className="min-h-screen bg-white font-sans text-slate-900">
       {/* Top Bar */}
-      <div className="bg-slate-900 text-white py-2 px-4 text-sm hidden md:block">
+      <div className="bg-slate-900 text-white py-2 px-4 text-xs border-b border-white/5">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div className="flex gap-6">
-            <span className="flex items-center gap-2"><Phone size={14} /> {PHONE_NUMBER}</span>
-            <span className="flex items-center gap-2"><Mail size={14} /> {EMAIL_ADDRESS}</span>
+          <div className="flex gap-6 opacity-90 transition-opacity hover:opacity-100">
+            <span className="flex items-center gap-2"><Phone size={14} className="text-indigo-400" /> {PHONE_NUMBER}</span>
+            <span className="flex items-center gap-2"><Mail size={14} className="text-indigo-400" /> {EMAIL_ADDRESS}</span>
           </div>
-          <div className="flex gap-4">
-            <span>Nationwide Delivery: JHB, PTA, DBN, CPT</span>
+          <div className="hidden md:flex gap-4 items-center">
+            <span className="opacity-70">Nationwide Delivery: JHB, PTA, DBN, CPT</span>
+            <Link to="/request-quote" className="bg-white text-slate-900 px-4 py-1 rounded-full font-bold hover:scale-105 transition-all ml-4">
+              Get a Quote
+            </Link>
           </div>
         </div>
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-white border-b border-slate-100 shadow-sm">
-        <nav className="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
-          <Link to="/" className="text-2xl font-bold text-slate-900 tracking-tight">
-            {BUSINESS_NAME.split(' ')[0]}<span className="text-indigo-900">{BUSINESS_NAME.split(' ')[1]}</span>
+      <header className="sticky top-0 z-50 bg-white shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 py-8 flex justify-center border-b border-slate-50">
+          <Link to="/" className="flex flex-col items-center group">
+            <div className="text-4xl font-black text-slate-900 tracking-tighter flex items-center gap-3">
+              <span className="p-2.5 bg-indigo-900 text-white rounded-xl shadow-inner group-hover:rotate-12 transition-transform duration-500">
+                <MessageSquare size={28} />
+              </span>
+              <div className="flex flex-col leading-none">
+                <span className="text-2xl font-black uppercase text-indigo-900">{BUSINESS_NAME.split(' ')[0]}</span>
+                <span className="text-sm font-bold tracking-[0.3em] text-slate-400 uppercase">{BUSINESS_NAME.split(' ')[1] || 'PRINTING'}</span>
+              </div>
+            </div>
           </Link>
+        </div>
 
-          {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-8">
+        {/* Navigation Section */}
+        <nav className="hidden lg:flex justify-center items-center py-4 bg-white/80 backdrop-blur-md">
+          <div className="flex items-center gap-10">
             {navLinks.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
-                className={`text-sm font-medium transition-colors hover:text-indigo-900 ${location.pathname === link.path ? 'text-indigo-900' : 'text-slate-600'
+                className={`text-[12px] font-extrabold uppercase tracking-[0.15em] transition-all hover:text-indigo-900 relative group/link ${location.pathname === link.path ? 'text-indigo-900' : 'text-slate-500'
                   }`}
               >
                 {link.name}
+                <span className={`absolute -bottom-1 left-0 w-0 h-0.5 bg-indigo-900 transition-all duration-300 group-hover/link:w-full ${location.pathname === link.path ? 'w-full' : ''
+                  }`}></span>
               </Link>
             ))}
-            <Link
-              to="/request-quote"
-              className="bg-indigo-900 text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-indigo-950 transition-all shadow-md flex items-center gap-2"
-            >
-              <ShoppingCart size={16} />
-              <span>Quote Cart</span>
+            <Link to="/request-quote" className="relative ml-6 text-indigo-900 hover:scale-110 transition-transform">
+              <ShoppingCart size={22} className="stroke-[2.5]" />
               {cartItems.length > 0 && (
-                <span className="bg-white text-indigo-900 text-xs font-bold px-2 py-0.5 rounded-full ml-1">
+                <span className="absolute -top-2 -right-2 bg-indigo-900 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">
                   {cartItems.length}
                 </span>
               )}
             </Link>
-          </div>
-
-          {/* Mobile Toggle & Cart */}
-          <div className="lg:hidden flex items-center gap-4">
-            <Link to="/request-quote" className="relative p-2 text-slate-700">
-              <ShoppingCart size={24} />
-              {cartItems.length > 0 && (
-                <span className="absolute top-0 right-0 bg-indigo-900 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                  {cartItems.length}
-                </span>
-              )}
-            </Link>
-            <button className="p-2" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-              {isMenuOpen ? <X /> : <Menu />}
-            </button>
           </div>
         </nav>
+
+        {/* Mobile Toggle */}
+        <div className="lg:hidden absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-4">
+          <button className="p-2 text-indigo-900" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+            {isMenuOpen ? <X /> : <Menu />}
+          </button>
+        </div>
 
         {/* Mobile Menu */}
         {isMenuOpen && (
@@ -94,18 +97,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   key={link.path}
                   to={link.path}
                   onClick={() => setIsMenuOpen(false)}
-                  className="text-lg font-medium text-slate-700"
+                  className="text-lg font-medium text-slate-700 hover:text-indigo-900"
                 >
                   {link.name}
                 </Link>
               ))}
-              <Link
-                to="/request-quote"
-                onClick={() => setIsMenuOpen(false)}
-                className="bg-indigo-900 text-white px-6 py-3 rounded-lg text-center font-semibold"
-              >
-                Request a Quote
-              </Link>
             </div>
           </div>
         )}
@@ -113,80 +109,78 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
       <main>{children}</main>
 
-      {/* Footer */}
-      <footer className="bg-slate-900 text-slate-300 pt-16 pb-8">
-        <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-          <div>
-            <h3 className="text-white text-xl font-bold mb-6">{BUSINESS_NAME}</h3>
-            <p className="text-sm leading-relaxed mb-6">
-              South Africa's leading B2B mug printing specialists. We provide high-volume, corporate-grade branding solutions for businesses nationwide.
+      <footer className="bg-slate-900 text-slate-300 pt-20 pb-10">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-16 mb-16">
+            <div>
+              <div className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
+                <span className="p-1.5 bg-white text-indigo-900 rounded">
+                  <MessageSquare size={20} />
+                </span>
+                <span>{BUSINESS_NAME.split(' ')[0]} <span className="opacity-50 text-white uppercase text-sm tracking-widest">{BUSINESS_NAME.split(' ')[1] || 'PRINTING'}</span></span>
+              </div>
+              <p className="text-sm leading-relaxed mb-8 opacity-80">
+                South Africa's leading B2B mug printing specialists. We provide high-volume, corporate-grade branding solutions for businesses nationwide. Dedicated to quality and professional service.
+              </p>
+              <div className="flex gap-4">
+                {/* Social links could go here */}
+              </div>
+            </div>
+
+            <div>
+              <h4 className="text-white font-bold mb-8 text-lg">Quick Links</h4>
+              <ul className="grid grid-cols-2 gap-y-4 gap-x-8 text-[13px] font-medium uppercase tracking-wide">
+                <li><Link to="/about" className="hover:text-indigo-400 transition-colors">About Us</Link></li>
+                <li><Link to="/products" className="hover:text-indigo-400 transition-colors">Products</Link></li>
+                <li><Link to="/services" className="hover:text-indigo-400 transition-colors">Services</Link></li>
+                <li><Link to="/contact" className="hover:text-indigo-400 transition-colors">Contact</Link></li>
+                <li><Link to="/faq" className="hover:text-indigo-400 transition-colors">FAQ</Link></li>
+                <li><Link to="/request-quote" className="hover:text-indigo-400 transition-colors">Quote</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-white font-bold mb-8 text-lg">Contact Details</h4>
+              <ul className="space-y-4 text-sm">
+                <li className="flex items-center gap-4">
+                  <span className="p-2 bg-white/10 rounded-full"><Phone size={16} /></span>
+                  <span>{PHONE_NUMBER}</span>
+                </li>
+                <li className="flex items-center gap-4">
+                  <span className="p-2 bg-white/10 rounded-full"><Mail size={16} /></span>
+                  <span>{EMAIL_ADDRESS}</span>
+                </li>
+                <li className="flex items-start gap-4">
+                  <span className="p-2 bg-white/10 rounded-full"><MessageSquare size={16} /></span>
+                  <span>{ADDRESS}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="pt-10 border-t border-white/10 text-center">
+            <p className="text-xs opacity-60">
+              &copy; {new Date().getFullYear()} {BUSINESS_NAME}. All Rights Reserved. Designed for Professional Corporate Branding.
             </p>
-            <div className="flex gap-4">
-              {/* Social placeholders */}
-            </div>
-          </div>
-          <div>
-            <h4 className="text-white font-semibold mb-6 uppercase tracking-wider text-sm">Quick Links</h4>
-            <ul className="space-y-4 text-sm">
-              <li><Link to="/about" className="hover:text-white transition-colors">About Our Company</Link></li>
-              <li><Link to="/services" className="hover:text-white transition-colors">Our Printing Services</Link></li>
-              <li><Link to="/corporate-mug-printing" className="hover:text-white transition-colors">Corporate Branding</Link></li>
-              <li><Link to="/bulk-wholesale-orders" className="hover:text-white transition-colors">Wholesale Orders</Link></li>
-              <li><Link to="/industries" className="hover:text-white transition-colors">Industries Served</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-white font-semibold mb-6 uppercase tracking-wider text-sm">Contact Info</h4>
-            <ul className="space-y-4 text-sm">
-              <li className="flex items-start gap-3">
-                <Phone size={18} className="text-indigo-400 shrink-0" />
-                <span>{PHONE_NUMBER}</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Mail size={18} className="text-indigo-400 shrink-0" />
-                <span>{EMAIL_ADDRESS}</span>
-              </li>
-              <li className="flex items-start gap-3 text-xs">
-                <span className="text-indigo-400 font-bold uppercase">HQ:</span>
-                <span>{ADDRESS}</span>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-white font-semibold mb-6 uppercase tracking-wider text-sm">Service Areas</h4>
-            <p className="text-sm mb-4">Nationwide shipping to all major South African cities:</p>
-            <div className="flex flex-wrap gap-2">
-              {['Johannesburg', 'Pretoria', 'Durban', 'Cape Town', 'Bloemfontein', 'Gqeberha'].map(city => (
-                <span key={city} className="bg-slate-800 px-3 py-1 rounded text-xs">{city}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-4 mt-16 pt-8 border-t border-slate-800 text-xs flex flex-col md:flex-row justify-between gap-4">
-          <p>&copy; {new Date().getFullYear()} {BUSINESS_NAME}. All Rights Reserved. Professional B2B Printing.</p>
-          <div className="flex gap-6">
-            <Link to="/privacy" className="hover:text-white">Privacy Policy</Link>
-            <Link to="/terms" className="hover:text-white">Terms of Service</Link>
           </div>
         </div>
       </footer>
 
-      {/* Sticky Quote Button (Mobile) */}
       <div className="md:hidden fixed bottom-6 right-6 z-50">
         <Link
           to="/request-quote"
           className="bg-indigo-900 text-white p-4 rounded-full shadow-2xl flex items-center justify-center"
         >
-          <MessageSquare size={24} />
+          <ShoppingCart size={24} />
         </Link>
       </div>
 
       {/* WhatsApp Subtle Button */}
       <a
-        href="https://wa.me/27111234567"
+        href={`https://wa.me/${PHONE_NUMBER.replace(/\s+/g, '')}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-6 left-6 z-50 bg-emerald-600 text-white p-3 rounded-full shadow-xl hover:bg-emerald-700 transition-all"
+        className="fixed bottom-6 left-6 z-50 bg-emerald-600 text-white p-3 rounded-full shadow-xl hover:bg-emerald-700 transition-all scale-110"
         title="Chat on WhatsApp"
       >
         <MessageSquare size={20} />

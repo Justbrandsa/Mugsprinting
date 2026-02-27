@@ -31,6 +31,7 @@ export interface Product {
   description: string;
   image: string;
   price: string;
+  isFeatured?: boolean;
 }
 
 export interface CartItem extends Product {
